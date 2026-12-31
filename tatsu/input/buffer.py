@@ -192,7 +192,6 @@ class BufferCursor(Cursor):
             self.pos = mark
             return False
         self.move(eol_len)
-        self.eat_spaces_no_newlines()
         return True
 
     def lineinfo(self, pos: int | None = None) -> LineInfo:
