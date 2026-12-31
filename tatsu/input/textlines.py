@@ -122,7 +122,6 @@ class TextLinesCursor(Cursor):
             self.pos = mark
             return False
         self.move(eol_len)
-        self.eat_spaces_no_newlines()
         return True
 
     def match(self, token: str) -> str | None:

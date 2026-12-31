@@ -6,6 +6,8 @@ import pytest
 
 from tatsu import compile
 from tatsu.exceptions import FailedParse
+from tatsu.input.buffer import Buffer
+from tatsu.input.textlines import TextLines
 
 
 def test_basic_eol():
@@ -201,3 +203,27 @@ def test_eol_in_tatsu_ebnf_endrule():
     # If the problem persists with the actual tatsu.ebnf, it might be due to
     # interaction with other rules or whitespace handling in the main grammar.
     # This test confirms the basic functionality of $-> within a choice.
+
+
+def test_eol_keeps_indentation_of_next_line():
+    grammar = r"""
+        @@whitespace :: None
+
+        start = {line}+ $ ;
+        line = indent:/[ \t]*/ text:/\w+/ $-> ;
+    """
+    lines = compile(grammar).parse('one\n    two  \n\tthree\r\nfour\n')
+    assert [(line['indent'], line['text']) for line in lines] == [
+        ('', 'one'),
+        ('    ', 'two'),
+        ('\t', 'three'),
+        ('', 'four'),
+    ]
+
+
+@pytest.mark.parametrize('text', [Buffer, TextLines])
+def test_matcheol_stops_after_line_break(text):
+    cursor = text('one \n  two').newcursor()
+    cursor.move(len('one'))
+    assert cursor.matcheol()
+    assert cursor.pos == len('one \n')
